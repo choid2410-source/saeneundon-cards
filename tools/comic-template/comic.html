@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:600;src:url(../card-template/assets/Pretendard-SemiBold.otf)}
+@font-face{font-family:P;font-weight:800;src:url(../card-template/assets/Pretendard-ExtraBold.otf)}
+@font-face{font-family:P;font-weight:900;src:url(../card-template/assets/Pretendard-Black.otf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F7F4EE;font-family:P,sans-serif;letter-spacing:-0.02em;word-break:keep-all}
+#strip{position:absolute;left:0;top:0;width:1080px}
+.panel{position:absolute;left:50px;width:980px;border:10px solid #1F3A5F;border-radius:34px;overflow:hidden;box-shadow:12px 14px 0 #1F3A5F}
+.bg-cream{background:#FFFDF8}.bg-peach{background:#FFE7D6}.bg-navy{background:#1F3A5F}.bg-sky{background:#E3EDF7}
+.lines{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(255,138,61,.18) 0 4deg,transparent 4deg 12deg)}
+.mascot{position:absolute;object-fit:contain}
+.ph{position:absolute;border-radius:50%;background:#1F3A5F;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:34px}
+.bubble{position:absolute;background:#fff;border:8px solid #1F3A5F;border-radius:46px;padding:30px 38px;font-size:52px;line-height:1.3;font-weight:900;color:#222;white-space:pre-line}
+.bubble::after{content:'';position:absolute;width:56px;height:56px;background:#fff;border:8px solid #1F3A5F;border-top:0;border-left:0;transform:rotate(45deg);bottom:-33px;left:var(--tail,80px)}
+.bubble.up::after{bottom:auto;top:-33px;transform:rotate(225deg)}
+.bubble em,.narr em{font-style:normal;color:#FF8A3D}
+.narr{position:absolute;background:#FF8A3D;color:#fff;font-size:40px;font-weight:800;line-height:1.35;padding:18px 28px;border-radius:12px;white-space:pre-line;box-shadow:6px 6px 0 #1F3A5F}
+.bg-navy .narr{box-shadow:6px 6px 0 #0d1b2e}
+.sfx{position:absolute;font-size:96px;font-weight:900;color:#FF8A3D;-webkit-text-stroke:6px #1F3A5F;paint-order:stroke fill;transform:rotate(-10deg)}
+.shot{position:absolute;border:6px solid #1F3A5F;border-radius:22px;background:#fff;overflow:hidden;box-shadow:8px 8px 0 rgba(31,58,95,.3)}
+.shot img{width:100%;display:block}
+.foot{position:absolute;bottom:40px;width:100%;text-align:center;font-size:30px;font-weight:700;color:#1F3A5F;opacity:.6}
+</style></head><body><div id="strip"></div><div class="foot">새는 돈 막는 정보창고 · @saeneundon_info</div>
+<script>
+{
+const S = window.COMIC, strip = document.getElementById('strip');
+const GAP = 70; let y = 120; const T = []; // timeline
+let t = 0, html = '';
+S.panels.forEach((p, i) => {
+  const h = p.h || 900;
+  let inner = p.lines ? '<div class="lines"></div>' : '';
+  (p.items || []).forEach((it, k) => {
+    const st = `left:${it.x}px;top:${it.y}px;${it.w ? `width:${it.w}px;` : ''}${it.h ? `height:${it.h}px;` : ''}${it.tail ? `--tail:${it.tail}px;` : ''}`;
+    const id = `p${i}i${k}`;
+    if (it.type === 'mascot') inner += S.mascotDir ? `<img id="${id}" class="mascot" style="${st}" src="${S.mascotDir}/${it.pose}.png">` : `<div id="${id}" class="ph" style="${st}">${it.pose}</div>`;
+    if (it.type === 'bubble') inner += `<div id="${id}" class="bubble ${it.up ? 'up' : ''}" style="${st}">${it.text}</div>`;
+    if (it.type === 'narr') inner += `<div id="${id}" class="narr" style="${st}">${it.text}</div>`;
+    if (it.type === 'sfx') inner += `<div id="${id}" class="sfx" style="${st}">${it.text}</div>`;
+    if (it.type === 'shot') inner += `<div id="${id}" class="shot" style="${st}"><img src="${it.src}"></div>`;
+  });
+  html += `<div id="p${i}" class="panel bg-${p.bg || 'cream'}" style="top:${y}px;height:${h}px">${inner}</div>`;
+  p._y = y; p._h = h; y += h + GAP;
+});
+strip.innerHTML = html;
+// camera + entrances
+const ease = 'cubic-bezier(.3,.8,.3,1)';
+let cur = 0;
+S.panels.forEach((p, i) => {
+  const target = -(p._y + p._h / 2 - 960);
+  const camY = Math.min(0, target);
+  strip.animate([{ transform: `translateY(${cur}px)` }, { transform: `translateY(${camY}px)` }], { duration: 600, delay: t * 1000, fill: 'forwards', easing: ease });
+  cur = camY;
+  const P = document.getElementById('p' + i);
+  P.animate([{ opacity: 0, transform: 'scale(.92) rotate(-1deg)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: t * 1000 + 150, fill: 'backwards', easing: ease });
+  let d = t + 0.45;
+  (p.items || []).forEach((it, k) => {
+    const el = document.getElementById(`p${i}i${k}`);
+    const kf = it.type === 'mascot' ? [{ transform: 'translateY(80px) scale(.8)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.04)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }]
+      : it.type === 'sfx' ? [{ transform: 'rotate(-10deg) scale(2.2)', opacity: 0 }, { transform: 'rotate(-10deg) scale(1)', opacity: 1 }]
+      : it.type === 'bubble' ? [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }]
+      : [{ transform: 'translateY(30px)', opacity: 0 }, { transform: 'none', opacity: 1 }];
+    el.animate(kf, { duration: 420, delay: d * 1000, fill: 'backwards', easing: 'ease-out' });
+    if (it.type === 'bubble' || it.type === 'narr') { // 글자가 써지는 효과
+      el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 1, delay: 0 });
+    }
+    if (it.wobble) el.animate([{ transform: 'rotate(-3deg)' }, { transform: 'rotate(3deg)' }], { duration: 300, iterations: 30, direction: 'alternate', delay: (d + .45) * 1000 });
+    d += it.type === 'bubble' || it.type === 'narr' ? 0.55 : 0.3;
+  });
+  const read = (p.items || []).filter(it => it.type === 'bubble' || it.type === 'narr').reduce((a, it) => a + it.text.replace(/<[^>]+>/g, '').length, 0);
+  p._end = d + Math.max(2.8, read * 0.11); // 글자 수 기반 읽을 시간
+  t = p._end;
+});
+window.TOTAL = t + 0.3;
+}
+</script></body></html>

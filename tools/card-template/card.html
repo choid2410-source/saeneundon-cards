@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:400;src:url(assets/Pretendard-Regular.otf)}
+@font-face{font-family:P;font-weight:600;src:url(assets/Pretendard-SemiBold.otf)}
+@font-face{font-family:P;font-weight:700;src:url(assets/Pretendard-Bold.otf)}
+@font-face{font-family:P;font-weight:800;src:url(assets/Pretendard-ExtraBold.otf)}
+@font-face{font-family:P;font-weight:900;src:url(assets/Pretendard-Black.otf)}
+:root{--navy:#1F3A5F;--orange:#FF8A3D;--cream:#F7F4EE;--ink:#222222;--muted:#6B6B6B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{font-family:P,sans-serif;letter-spacing:-0.02em;word-break:keep-all}
+.card{position:relative;width:1080px;height:1350px;padding:96px 88px 0;display:flex;flex-direction:column}
+.navy{background:var(--navy);color:#fff}
+.cream{background:var(--cream);color:var(--ink)}
+em{font-style:normal;color:var(--orange)}
+.pager{position:absolute;top:56px;right:72px;font-size:28px;font-weight:700;opacity:.55}
+.foot{position:absolute;left:88px;right:88px;bottom:56px;display:flex;align-items:center;gap:18px;font-size:26px}
+.foot img{width:64px;height:64px;border-radius:50%}.navy .foot img{box-shadow:0 0 0 4px #fff}
+.foot .name{font-weight:700}
+.foot .handle{opacity:.6;font-weight:600}
+.foot .asof{margin-left:auto;font-size:24px;opacity:.6;font-weight:600}
+/* cover */
+.kicker{display:inline-block;align-self:flex-start;background:var(--orange);color:#fff;font-weight:800;font-size:34px;padding:12px 26px;border-radius:999px;margin-top:120px}
+.cover{justify-content:center;padding-bottom:180px}.cover .kicker{margin-top:0}
+.cover h1{font-size:104px;line-height:1.22;font-weight:900;margin-top:56px;white-space:pre-line}
+.cover .sub{font-size:40px;line-height:1.5;margin-top:44px;opacity:.85;font-weight:600;white-space:pre-line}
+.cover .swipe{position:absolute;right:88px;bottom:168px;font-size:32px;font-weight:800;color:var(--orange)}
+/* step */
+.step .head{display:flex;align-items:flex-start;gap:24px}
+.num{flex:none;width:84px;height:84px;border-radius:50%;background:var(--orange);color:#fff;font-weight:900;font-size:48px;display:flex;align-items:center;justify-content:center}
+.step h2{font-size:58px;line-height:1.25;font-weight:800;padding-top:6px;white-space:pre-line}
+.step .desc{font-size:34px;line-height:1.45;color:var(--muted);margin:18px 0 0 108px;font-weight:600;white-space:pre-line}
+.shot{position:relative;margin:40px auto 0;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 10px 40px rgba(31,58,95,.18);border:3px solid #E5E0D6}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.ph{display:flex;align-items:center;justify-content:center;color:#AAA;font-size:36px;font-weight:700;background:repeating-linear-gradient(45deg,#fff,#fff 22px,#F2EFE9 22px,#F2EFE9 44px)}
+.box{position:absolute;border:8px solid var(--orange);border-radius:18px;box-shadow:0 0 0 6px rgba(255,138,61,.25)}
+.tag{position:absolute;transform:translateY(-100%);margin-top:-14px;left:-8px;background:var(--orange);color:#fff;font-weight:800;font-size:30px;padding:8px 20px;border-radius:14px;white-space:nowrap}
+.tag.below{transform:none;top:100%;margin-top:14px}.tag.inside{transform:none;top:10px;left:10px;margin-top:0}.tag.right{left:auto;right:-8px}
+.step{padding-bottom:150px}.step .shot{margin:auto}
+.blur{position:absolute;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(200,200,200,.35);border-radius:10px}
+/* list */
+.list{justify-content:center;padding-bottom:160px}.list h2{font-size:68px;line-height:1.25;font-weight:900;margin-top:40px;white-space:pre-line}
+.list ul{list-style:none;margin-top:56px;display:flex;flex-direction:column;gap:28px}
+.list li{background:#fff;border-radius:24px;padding:30px 36px;font-size:38px;line-height:1.45;font-weight:600;display:flex;gap:22px;box-shadow:0 4px 18px rgba(31,58,95,.08)}
+.list li b{color:var(--orange);font-weight:900;flex:none}
+.list li span{white-space:pre-line}.list li strong{font-weight:800;font-size:42px}.list li small{display:block;font-size:32px;opacity:.7;margin-top:4px}
+/* outro */
+.outro{justify-content:center;align-items:center;text-align:center}
+.outro img.big{width:260px;height:260px;margin-bottom:56px;border-radius:50%;box-shadow:0 0 0 10px #fff}
+.outro h2{font-size:76px;line-height:1.3;font-weight:900;white-space:pre-line}
+.outro .cta{margin-top:64px;display:inline-flex;align-items:center;gap:18px;background:var(--orange);color:#fff;font-size:44px;font-weight:800;padding:26px 48px;border-radius:999px}
+.outro .cta svg{width:44px;height:44px}
+.outro .follow{margin-top:36px;font-size:32px;opacity:.75;font-weight:600}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const D = window.CARD;
+const esc = s => String(s ?? '');
+const foot = (dark) => `<div class="foot"><img src="assets/logo.png"><span class="name">새는 돈 막는 정보창고</span><span class="handle">@saeneundon_info</span><span class="asof">${esc(D.asof)}</span></div>`;
+const pager = `<div class="pager">${D.index}/${D.total}</div>`;
+let h = '';
+const c = D.card;
+if (c.type === 'cover') {
+  h = `<div class="card navy cover">${pager}<span class="kicker">${esc(c.kicker)}</span><h1>${esc(c.title)}</h1><div class="sub">${esc(c.sub)}</div><div class="swipe">넘겨서 보기 →</div>${foot(true)}</div>`;
+} else if (c.type === 'step') {
+  const W = c.shotWidth || 904, H = c.shotHeight || 820;
+  const boxes = (c.boxes||[]).map(b => `<div class="box" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%">${b.label?`<span class="tag ${b.below?'below':''} ${b.right?'right':''} ${b.inside?'inside':''}">${esc(b.label)}</span>`:''}</div>`).join('');
+  const blurs = (c.blurs||[]).map(b => `<div class="blur" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%"></div>`).join('');
+  const inner = c.image ? `<img src="${c.image}">` : `<div class="ph" style="width:100%;height:100%">화면 캡처 자리</div>`;
+  h = `<div class="card cream step">${pager}<div class="head"><div class="num">${esc(c.step)}</div><h2>${esc(c.title)}</h2></div>${c.desc?`<div class="desc">${esc(c.desc)}</div>`:''}<div class="shot" style="width:${W}px;height:${H}px">${inner}${blurs}${boxes}</div>${foot()}</div>`;
+} else if (c.type === 'list') {
+  const items = c.items.map((t,i) => `<li><b>${c.marks?.[i] ?? (i+1)}</b><span>${esc(t)}</span></li>`).join('');
+  h = `<div class="card cream list">${pager}<span class="kicker" style="margin-top:0">${esc(c.kicker||'체크')}</span><h2>${esc(c.title)}</h2><ul>${items}</ul>${foot()}</div>`;
+} else if (c.type === 'outro') {
+  h = `<div class="card navy outro">${pager}<img class="big" src="assets/logo.png"><h2>${esc(c.title)}</h2><div class="cta"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${esc(c.cta||'저장해두고 써보세요')}</div><div class="follow">${esc(c.follow||'새는 돈 막는 생활 정보, 팔로우하고 받아보세요')}</div>${foot(true)}</div>`;
+}
+document.getElementById('root').innerHTML = h;
+</script>
+</body>
+</html>
