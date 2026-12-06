@@ -1,0 +1,97 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:700;src:url(../card-template/assets/Pretendard-Bold.otf)}
+@font-face{font-family:P;font-weight:800;src:url(../card-template/assets/Pretendard-ExtraBold.otf)}
+@font-face{font-family:P;font-weight:900;src:url(../card-template/assets/Pretendard-Black.otf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1F3A5F;font-family:P,sans-serif;letter-spacing:-0.02em;word-break:keep-all}
+.sc{position:absolute;inset:0;opacity:0}
+.frame{position:absolute;left:40px;top:150px;width:1000px;height:1250px;border:10px solid #fff;border-radius:36px;overflow:hidden;background:#F7F4EE}
+.frame>img.bg{width:100%;height:100%;object-fit:cover}
+.bubble{position:absolute;background:#fff;border:7px solid #222;border-radius:44px;padding:26px 36px;font-size:48px;line-height:1.3;font-weight:800;color:#222;white-space:pre-line;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.bubble::after{content:'';position:absolute;width:50px;height:50px;background:#fff;border:7px solid #222;border-top:0;border-left:0;bottom:-30px;left:var(--tail,80px);transform:rotate(45deg)}
+.bubble b{font-weight:900;background:linear-gradient(transparent 55%,#FFC9A3 55%)}
+.who{position:absolute;top:-30px;left:26px;background:#222;color:#fff;font-size:30px;font-weight:800;padding:4px 16px;border-radius:10px}
+.narr{position:absolute;left:60px;right:60px;top:1450px;color:#fff;text-align:center;font-size:54px;line-height:1.4;font-weight:800;white-space:pre-line}.narr:empty{display:none}
+.narr b{font-weight:900;color:#FFB27A;background:none}
+.step{display:inline-block;background:#FF8A3D;color:#fff;font-size:36px;font-weight:900;padding:6px 22px;border-radius:999px;margin-bottom:14px}
+.shot{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center}
+.shot .wrap{position:relative}
+.shot img{display:block;width:100%}
+.box{position:absolute;border:9px solid #FF8A3D;border-radius:16px;box-shadow:0 0 0 7px rgba(255,138,61,.25)}
+.foot{position:absolute;bottom:40px;width:100%;text-align:center;color:#fff;opacity:.6;font-size:30px;font-weight:700}
+</style></head><body><div id="root"></div><div class="foot">새는 돈 막는 정보창고 · @saeneundon_info</div>
+<script>
+{
+const S = window.COMIC; let html = '';
+S.scenes.forEach((s, i) => {
+  let inner = '';
+  if (s.image) inner = `<img class="bg" src="${s.image}">` + (s.bubbles || []).map((b, k) => `<div id="s${i}b${k}" class="bubble" style="left:${b.x}px;top:${b.y}px;${b.w ? `width:${b.w}px;` : ''}--tail:${b.tail || 80}px">${b.who ? `<span class="who">${b.who}</span>` : ''}${b.text}</div>`).join('');
+  if (s.shot) inner = `<div class="shot"><div class="wrap" id="s${i}w" style="width:${s.shot.w || 940}px"><img src="${s.shot.src}">${(s.shot.boxes || []).map((b, k) => `<div id="s${i}x${k}" class="box" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"></div>`).join('')}</div></div>`;
+  html += `<div class="sc" id="s${i}"><div class="frame">${inner}</div><div class="narr" id="s${i}n">${s.step ? `<span class="step">${s.step}</span><br>` : ''}${s.narr || ''}</div></div>`;
+});
+document.getElementById('root').innerHTML = html;
+let t = 0; const E = 'cubic-bezier(.3,.8,.3,1)'; const CUES = []; const SFX = [];
+if (S.fast) {
+const VC = S.vc || 0.12, VN = S.vn || 0.11, ms = x => x * 1000;
+const strip = x => (x || '').replace(/<[^>]+>/g, '').replace(/\n/g, ' ').trim();
+S.scenes.forEach((s, i) => {
+  const sc = document.getElementById('s' + i), t0 = t;
+  sc.animate([{ opacity: 0, transform: 'translateX(140px) rotate(1.5deg)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: ms(t0), fill: 'both', easing: E });
+  SFX.push({ type: 'whoosh', at: t0 });
+  let d = t0 + 0.3;
+  const narrEl = document.getElementById(`s${i}n`), say = s.say || strip(s.narr).replace(/→/g, ',');
+  const doNarr = () => { if (!say) return; narrEl.animate([{ opacity: 0, transform: 'translateY(40px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: ms(d), fill: 'both', easing: 'ease-out' });
+    const dur = 0.3 + say.replace(/\s/g, '').length * VN; CUES.push({ scene: i + 1, who: '내레이션', start: d, end: d + dur, text: say }); return dur; };
+  if (s.image) {
+    const bubbles = () => (s.bubbles || []).forEach((b, k) => { const L = strip(b.text), el = document.getElementById(`s${i}b${k}`);
+      el.animate([{ transform: 'scale(.2) rotate(-6deg)', opacity: 0 }, { transform: 'scale(1.12) rotate(2deg)', opacity: 1, offset: .6 }, { transform: 'scale(.97)', offset: .8 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: ms(d), fill: 'both', easing: 'ease-out' });
+      if (/<b>/.test(b.text)) el.animate([{ transform: 'none' }, { transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 300, delay: ms(d + 0.6), easing: 'ease-in-out' });
+      SFX.push({ type: 'pop', at: d });
+      const dur = 0.25 + L.replace(/\s/g, '').length * VC; CUES.push({ scene: i + 1, who: b.who || '', start: d, end: d + dur, text: L }); d += dur + 0.08; });
+    if (s.narrFirst) { const n = doNarr(); if (n) d += n + 0.05; bubbles(); } else { bubbles(); const n = doNarr(); if (n) d += n + 0.05; }
+    d += 0.3;
+    const img = sc.querySelector('img.bg'), o = ['30% 40%', '70% 40%', '50% 30%', '40% 60%'][i % 4];
+    img.style.transformOrigin = o;
+    img.animate([{ transform: 'scale(1.0)' }, { transform: 'scale(1.12)' }], { duration: ms(d - t0), delay: ms(t0), fill: 'both', easing: 'linear' });
+  }
+  if (s.shot) {
+    const w = document.getElementById(`s${i}w`), z = s.shot.zoom || 1.6, o = s.shot.origin || '50% 50%';
+    w.style.transformOrigin = o;
+    w.animate([{ transform: 'scale(1)' }, { transform: `scale(${z})` }], { duration: 650, delay: ms(t0 + 0.2), fill: 'both', easing: E });
+    let bd = t0 + 0.8;
+    (s.shot.boxes || []).forEach((b, k) => { document.getElementById(`s${i}x${k}`).animate([{ opacity: 0, transform: 'scale(1.4)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: ms(bd), fill: 'both', easing: 'ease-out' }); SFX.push({ type: 'ding', at: bd }); bd += 0.9; });
+    d = t0 + 0.25; const n = doNarr() || 0; d = Math.max(d + n, bd) + 0.35;
+  }
+  if (i < S.scenes.length - 1) sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, delay: ms(d), fill: 'forwards' });
+  t = d + 0.05;
+});
+window.SFX = SFX;
+} else {
+const V = S.voice ? 0.17 : 0.07, VB = S.voice ? 0.6 : 0.4;
+
+S.scenes.forEach((s, i) => {
+  const sc = document.getElementById('s' + i), ms = x => x * 1000;
+  sc.animate([{ opacity: 0, transform: 'translateX(120px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: ms(t), fill: 'both', easing: E });
+  let d = t + 0.5;
+  if (s.image) { // 살짝 줌인
+    sc.querySelector('img.bg').animate([{ transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 1200, delay: ms(t), fill: 'both', easing: 'ease-out' });
+    (s.bubbles || []).forEach((b, k) => { const L = b.text.replace(/<[^>]+>/g, '').replace(/\n/g, ' '); CUES.push({ scene: i + 1, who: b.who || '', start: d, text: L }); document.getElementById(`s${i}b${k}`).animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 400, delay: ms(d), fill: 'both', easing: 'ease-out' }); d += VB + L.length * V; CUES[CUES.length - 1].end = d; });
+  }
+  if (s.shot) { // 클로즈업: 전체 → 확대
+    const w = document.getElementById(`s${i}w`), z = s.shot.zoom || 1.6, o = s.shot.origin || '50% 50%';
+    w.style.transformOrigin = o;
+    w.animate([{ transform: 'scale(1)' }, { transform: `scale(${z})` }], { duration: 900, delay: ms(d + 0.3), fill: 'both', easing: E });
+    d += 1.2;
+    (s.shot.boxes || []).forEach((b, k) => { document.getElementById(`s${i}x${k}`).animate([{ opacity: 0, transform: 'scale(1.3)' }, { opacity: 1, transform: 'none' }], { duration: 350, delay: ms(d), fill: 'both', easing: 'ease-out' }); d += 0.5; });
+  }
+  const nt = (s.narr || '').replace(/<[^>]+>/g, '').length;
+  document.getElementById(`s${i}n`).animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: ms(s.shot ? t + 0.5 : d), fill: 'both' });
+  if (!s.shot) d += 0.4;
+  d += Math.max(2.0, nt * 0.06) + 0.7;
+  if (i < S.scenes.length - 1) sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: ms(d), fill: 'forwards' });
+  t = d + 0.15;
+});
+}
+window.TOTAL = t + 0.5; window.CUES = CUES;
+}
+</script></body></html>
